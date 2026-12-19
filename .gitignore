@@ -1,0 +1,11 @@
+# 严禁将任何明文数据、脚本、说明或口令推送到 GitHub
+status.json
+media_*.json
+.pulse_key
+.env
+report.py
+sync.py
+README.md
+__pycache__/
+*.pyc
+.DS_Store

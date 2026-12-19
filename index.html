@@ -1,0 +1,1032 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Pulse</title>
+  <style>
+    :root {
+      --bg: #f6f5f2;
+      --card: #ffffff;
+      --ink: #1d1d1f;
+      --mute: #6e6e73;
+      --line: #e3e1dc;
+      --accent: #2b5fd9;
+      --ok: #2f8f57;
+      --pre: #b7791f;
+      --no: #c0392b;
+      --g: #34a853;
+      --y: #e0a21b;
+      --r: #d93c3c;
+      --gr: #b3b3b8;
+      --warnbg: #fff7e6;
+      --warnln: #f0d9a8;
+      --subbg: #faf9f6;
+      --pillbg: #f1efe9;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #151618;
+        --card: #1f2023;
+        --ink: #ececec;
+        --mute: #9a9aa0;
+        --line: #323338;
+        --accent: #7aa2ff;
+        --ok: #5cc28a;
+        --pre: #e0b050;
+        --no: #ef6b5e;
+        --warnbg: #2b2516;
+        --warnln: #5b4a22;
+        --subbg: #191a1d;
+        --pillbg: #282a2f;
+        color-scheme: dark;
+      }
+    }
+    :root[data-theme="dark"] {
+      --bg: #151618;
+      --card: #1f2023;
+      --ink: #ececec;
+      --mute: #9a9aa0;
+      --line: #323338;
+      --accent: #7aa2ff;
+      --ok: #5cc28a;
+      --pre: #e0b050;
+      --no: #ef6b5e;
+      --warnbg: #2b2516;
+      --warnln: #5b4a22;
+      --subbg: #191a1d;
+      --pillbg: #282a2f;
+      color-scheme: dark;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font: 14px/1.6 -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-variant-numeric: tabular-nums; }
+    .hidden { display: none !important; }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* ===== AES-256 加密暗门 ===== */
+    .gate-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+    .gate-card { width: 100%; max-width: 340px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 24px 22px; }
+    .gate-head { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+    .gate-icon {
+      width: 30px; height: 30px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center;
+      background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--accent);
+    }
+    .gate-title { margin: 0; font-size: 16px; font-weight: 650; }
+    .gate-sub { margin: 0 0 16px; font-size: 12px; color: var(--mute); }
+    .input-row { position: relative; display: flex; align-items: center; }
+    .gate-input {
+      width: 100%; padding: 9px 44px 9px 11px; border-radius: 9px; border: 1px solid var(--line);
+      background: var(--bg); color: var(--ink); font-size: 14px; outline: none;
+    }
+    .gate-input:focus { border-color: var(--accent); }
+    .eye-btn { position: absolute; right: 8px; background: none; border: none; color: var(--mute); cursor: pointer; font-size: 12px; padding: 4px; }
+    .gate-opts { display: flex; align-items: center; justify-content: space-between; margin: 10px 0 14px; font-size: 12px; color: var(--mute); }
+    .gate-opts label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+    .btn-unlock {
+      width: 100%; padding: 9px 14px; border-radius: 9px; border: none; background: var(--accent);
+      color: #fff; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .btn-unlock:disabled { opacity: 0.55; cursor: wait; }
+    .gate-err { margin-top: 8px; font-size: 12px; color: var(--no); min-height: 18px; }
+
+    /* ===== 顶栏与导航 ===== */
+    .topbar-outer {
+      position: sticky; top: 0; z-index: 30;
+      background: color-mix(in srgb, var(--bg) 92%, transparent);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--line);
+    }
+    .topbar {
+      max-width: 1120px; margin: 0 auto; padding: 10px 16px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px;
+    }
+    .nav-left { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
+    .brand-btn {
+      background: none; border: none; padding: 2px 0; font-size: 15px; font-weight: 700;
+      color: var(--ink); cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .brand-btn:hover { color: var(--accent); }
+    .proj-pills { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .nav-right { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+    .btn {
+      padding: 4px 10px; border-radius: 7px; border: 1px solid var(--line);
+      background: var(--card); color: var(--mute); font-size: 12px; cursor: pointer; line-height: 1.4;
+    }
+    .btn:hover { color: var(--ink); }
+    .btn.active {
+      color: var(--accent); border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
+      background: color-mix(in srgb, var(--accent) 9%, var(--card)); font-weight: 600;
+    }
+    .btn.primary {
+      background: var(--accent); color: #fff; border-color: var(--accent); font-weight: 600;
+    }
+    .btn.primary:hover { opacity: 0.92; color: #fff; }
+
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 20px 16px 64px; }
+    .dot { width: 9px; height: 9px; border-radius: 50%; flex: none; display: inline-block; }
+    .dot.green { background: var(--g); } .dot.yellow { background: var(--y); }
+    .dot.red { background: var(--r); } .dot.gray { background: var(--gr); }
+
+    /* ===== 主目录 Home ===== */
+    .home-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 14px; }
+    .home-head h1 { margin: 0; font-size: 21px; font-weight: 700; }
+    .home-sub { font-size: 13px; color: var(--mute); margin: 0 0 18px; }
+    .proj-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(460px, 100%), 1fr)); gap: 14px; }
+    .proj-card {
+      background: var(--card); border: 1px solid var(--line); border-radius: 13px; padding: 16px 18px;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .proj-card.is-yellow { border-color: var(--warnln); }
+    .proj-card.is-placeholder { border-style: dashed; background: var(--subbg); opacity: 0.78; }
+    .proj-card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+    .proj-name { margin: 0; font-size: 16px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .proj-tag { font-size: 12px; color: var(--mute); background: var(--pillbg); border-radius: 6px; padding: 2px 8px; white-space: nowrap; }
+    .proj-desc { margin: 0; font-size: 13px; color: var(--mute); }
+    .proj-blocker {
+      background: var(--warnbg); border: 1px solid var(--warnln); border-radius: 8px;
+      padding: 8px 10px; font-size: 12.5px; color: var(--ink);
+    }
+    .proj-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: auto; padding-top: 4px; }
+
+    /* ===== 项目内双页头部与 Tab ===== */
+    .proj-header {
+      display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between;
+      gap: 12px; margin-bottom: 16px; padding-bottom: 14px; border-bottom: 1px solid var(--line);
+    }
+    .proj-header h1 { margin: 0; font-size: 21px; font-weight: 700; display: flex; align-items: center; gap: 9px; }
+    .proj-meta { margin-top: 4px; font-size: 12.5px; color: var(--mute); }
+    .page-tabs {
+      display: inline-flex; background: var(--pillbg); border: 1px solid var(--line);
+      border-radius: 10px; padding: 3px; gap: 3px;
+    }
+    .tab-btn {
+      border: none; background: transparent; color: var(--mute); font-size: 13px; font-weight: 500;
+      padding: 6px 14px; border-radius: 7px; cursor: pointer;
+    }
+    .tab-btn.active { background: var(--card); color: var(--ink); font-weight: 650; box-shadow: 0 1px 2px rgba(0,0,0,0.06); }
+
+    /* ===== 通用卡片与排版 ===== */
+    .panel { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 15px 17px; margin-bottom: 14px; }
+    .panel.warn { background: var(--warnbg); border-color: var(--warnln); }
+    .panel h2 { margin: 0 0 10px; font-size: 15px; font-weight: 650; display: flex; align-items: center; gap: 8px; }
+    .panel h3 { margin: 12px 0 6px; font-size: 12.5px; font-weight: 650; color: var(--mute); letter-spacing: 0.03em; }
+    .panel ul { margin: 0; padding-left: 18px; }
+    .panel li { margin: 4px 0; font-size: 13.5px; }
+
+    .budget-bar {
+      display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 12.5px;
+      background: var(--subbg); border: 1px solid var(--line); border-radius: 10px;
+      padding: 9px 13px; margin-bottom: 14px;
+    }
+    .budget-bar b { font-weight: 650; }
+
+    .state-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(440px, 100%), 1fr)); gap: 12px; margin-bottom: 16px; }
+    .s-card {
+      background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 13px 15px;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .s-card.is-yellow { border-color: var(--warnln); }
+    .s-card.is-gray { opacity: 0.72; }
+    .s-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .s-title { font-size: 14.5px; font-weight: 650; display: flex; align-items: center; gap: 7px; }
+    .s-stage { font-size: 12px; color: var(--mute); margin-top: 2px; margin-left: 16px; }
+    .s-num { text-align: right; flex-shrink: 0; }
+    .s-val { font-size: 15px; font-weight: 700; }
+    .s-sub { font-size: 12px; color: var(--mute); }
+
+    .kv { display: grid; gap: 5px; font-size: 13px; }
+    .kv-row { display: flex; align-items: baseline; gap: 8px; }
+    .k-badge {
+      flex: none; font-size: 12px; min-width: 44px; text-align: center;
+      border-radius: 4px; padding: 0 5px; border: 1px solid var(--line);
+      color: var(--mute); background: var(--subbg);
+    }
+    .k-badge.pass { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 45%, var(--line)); }
+    .k-badge.kill { color: var(--no); border-color: color-mix(in srgb, var(--no) 45%, var(--line)); }
+    .k-badge.warn { color: var(--pre); border-color: color-mix(in srgb, var(--pre) 45%, var(--line)); }
+
+    .lv {
+      display: inline-block; font-size: 12px; border-radius: 4px; padding: 0 6px;
+      border: 1px solid currentColor; white-space: nowrap;
+    }
+    .lv.ok { color: var(--ok); } .lv.pre { color: var(--pre); } .lv.no { color: var(--no); } .lv.eq { color: var(--mute); border-color: var(--line); }
+
+    .checks { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .chk { font-size: 12px; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--line); background: var(--subbg); }
+    .chk.ok { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 40%, var(--line)); }
+    .chk.warn { color: var(--pre); border-color: color-mix(in srgb, var(--pre) 45%, var(--line)); }
+
+    /* ===== Page 2 详细页 ===== */
+    .toc { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+    .toc a {
+      font-size: 12.5px; padding: 4px 11px; border-radius: 999px; border: 1px solid var(--line);
+      background: var(--card); color: var(--ink);
+    }
+    .toc a:hover { border-color: var(--accent); color: var(--accent); text-decoration: none; }
+
+    .rq-quote {
+      border-left: 3px solid var(--accent); padding: 8px 14px; margin: 8px 0 12px;
+      background: var(--subbg); border-radius: 0 8px 8px 0;
+    }
+    .rq-en { font-size: 13.5px; font-weight: 600; color: var(--ink); }
+    .rq-zh { font-size: 13px; color: var(--mute); margin-top: 4px; }
+
+    .two-col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    @media (max-width: 760px) { .two-col { grid-template-columns: 1fr; } }
+
+    .tw { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    table { width: 100%; min-width: 480px; border-collapse: collapse; font-size: 12.5px; margin-top: 4px; }
+    th, td { text-align: left; padding: 6px 10px 6px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { font-size: 12px; color: var(--mute); font-weight: 600; white-space: nowrap; }
+    tr:last-child td { border-bottom: none; }
+
+    .note-box { margin-top: 8px; padding: 8px 10px; border-radius: 8px; background: var(--subbg); font-size: 12.5px; color: var(--mute); }
+    code { font-size: 12px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--ink); word-break: break-all; }
+
+    /* ===== 实际 Bench 场景对拍照画廊 ===== */
+    .gallery-controls {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px; margin-bottom: 12px; padding: 10px 12px;
+      background: var(--subbg); border: 1px solid var(--line); border-radius: 10px;
+    }
+    .g-group { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .g-select, .g-search {
+      padding: 5px 9px; border-radius: 7px; border: 1px solid var(--line);
+      background: var(--card); color: var(--ink); font-size: 12.5px; outline: none;
+    }
+    .g-search { width: 165px; }
+    .g-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+    .pair-card {
+      background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 13px 15px;
+    }
+    .pair-head {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 6px 10px; margin-bottom: 8px;
+    }
+    .pair-title { font-size: 14.5px; font-weight: 650; }
+    .pair-tags { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+    .mini-tag {
+      font-size: 12px; padding: 1px 7px; border-radius: 5px;
+      background: var(--pillbg); color: var(--mute); border: 1px solid var(--line);
+    }
+    .pair-imgs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    @media (max-width: 640px) { .pair-imgs { grid-template-columns: 1fr; } }
+    .shot {
+      margin: 0; background: var(--subbg); border: 1px solid var(--line); border-radius: 9px; overflow: hidden;
+    }
+    .shot img {
+      display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover;
+      cursor: zoom-in; background: #111;
+    }
+    .shot-cap {
+      padding: 6px 9px; font-size: 12px; display: flex; justify-content: space-between; gap: 8px;
+      border-top: 1px solid var(--line);
+    }
+    .shot-missing {
+      aspect-ratio: 16 / 9; display: flex; align-items: center; justify-content: center;
+      font-size: 12px; color: var(--mute); background: var(--subbg);
+    }
+    .pair-foot { margin-top: 8px; font-size: 12.5px; color: var(--mute); display: grid; gap: 4px; }
+
+    /* Lightbox 放大审图 */
+    dialog.lightbox {
+      max-width: 94vw; max-height: 92vh; padding: 12px; border: 1px solid var(--line);
+      border-radius: 12px; background: var(--card); color: var(--ink);
+    }
+    dialog.lightbox::backdrop { background: rgba(0, 0, 0, 0.72); }
+    .lb-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 8px; font-size: 13px; }
+    .lb-imgs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    @media (max-width: 780px) { .lb-imgs { grid-template-columns: 1fr; } }
+    .lb-imgs img { width: 100%; height: auto; border-radius: 8px; display: block; }
+  </style>
+</head>
+<body>
+
+  <!-- AES-256-GCM 暗门 -->
+  <main id="gate-view" class="gate-wrap">
+    <section class="gate-card">
+      <div class="gate-head">
+        <span class="gate-icon" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+        </span>
+        <h1 class="gate-title">Pulse</h1>
+      </div>
+      <p class="gate-sub">AES-256-GCM 本地解密 · 请输入访问口令</p>
+      <form id="unlock-form">
+        <div class="input-row">
+          <input id="key-input" class="gate-input" type="password" autocomplete="current-password" placeholder="Access Key" required />
+          <button id="toggle-eye" type="button" class="eye-btn">显示</button>
+        </div>
+        <div class="gate-opts">
+          <label><input id="remember-box" type="checkbox" checked /> 记住此设备</label>
+          <span class="mono">AES-256-GCM</span>
+        </div>
+        <button id="unlock-btn" class="btn-unlock" type="submit">解锁</button>
+        <div id="gate-err" class="gate-err" role="alert"></div>
+      </form>
+    </section>
+  </main>
+
+  <!-- 解锁后的多项目双页审阅台 -->
+  <div id="app-shell" class="hidden">
+    <div class="topbar-outer">
+      <nav class="topbar" aria-label="主导航">
+        <div class="nav-left">
+          <button id="home-btn" class="brand-btn" type="button">◈ 主目录</button>
+          <div id="proj-pills" class="proj-pills"></div>
+        </div>
+        <div class="nav-right">
+          <span id="sync-badge" class="mono" style="font-size:12px;color:var(--mute)"></span>
+          <button id="refresh-btn" class="btn" type="button">刷新</button>
+          <button id="theme-btn" class="btn" type="button">主题</button>
+          <button id="lock-btn" class="btn" type="button">锁定</button>
+        </div>
+      </nav>
+    </div>
+
+    <main id="view-root" class="wrap"></main>
+  </div>
+
+  <!-- 双图对照放大框 -->
+  <dialog id="lightbox" class="lightbox">
+    <div class="lb-head">
+      <strong id="lb-title"></strong>
+      <button id="lb-close" class="btn" type="button">关闭 (Esc)</button>
+    </div>
+    <div id="lb-body" class="lb-imgs"></div>
+  </dialog>
+
+  <script>
+    const STORAGE_KEY = 'pulse_k_v3';
+    const THEME_KEY = 'pulse_theme_v3';
+    const LEVEL_CLS = { '已验证': 'ok', '初步': 'pre', '已推翻': 'no' };
+
+    let activePassphrase = null;
+    let rootData = null;
+    const mediaCache = {}; // media_file -> decrypted JSON
+
+    const navState = {
+      projectId: null, // null = 主目录
+      tab: 'state',    // 'state' | 'detail'
+      // 画廊筛选状态
+      imgMode: 'ask',  // 'ask' (计划首问近景) | 'early' (界限前同帧)
+      catFilter: 'all',
+      useFilter: 'all',
+      search: '',
+      showAllPairs: false
+    };
+
+    function esc(s) {
+      return String(s ?? '').replace(/[&<>"']/g, c => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[c]));
+    }
+
+    function b64ToBytes(b64) {
+      const bin = atob(b64);
+      const out = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+      return out;
+    }
+
+    async function decryptEnvelope(env, pw) {
+      if (!window.crypto || !window.crypto.subtle) {
+        throw new Error('需在 HTTPS（如 GitHub Pages）或 localhost 下使用 WebCrypto 解密');
+      }
+      if (!env || env.v !== 1 || env.alg !== 'AES-256-GCM') {
+        throw new Error('密文格式不受支持');
+      }
+      const baseKey = await crypto.subtle.importKey(
+        'raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']
+      );
+      const aesKey = await crypto.subtle.deriveKey(
+        { name: 'PBKDF2', salt: b64ToBytes(env.salt), iterations: Number(env.iter) || 310000, hash: 'SHA-256' },
+        baseKey,
+        { name: 'AES-GCM', length: 256 },
+        false,
+        ['decrypt']
+      );
+      const buf = await crypto.subtle.decrypt(
+        { name: 'AES-GCM', iv: b64ToBytes(env.iv) },
+        aesKey,
+        b64ToBytes(env.ct)
+      );
+      return JSON.parse(new TextDecoder().decode(buf));
+    }
+
+    async function loadEncryptedFile(filename, pw) {
+      const resp = await fetch(`./${filename}?t=${Date.now()}`, { cache: 'no-store' });
+      if (!resp.ok) throw new Error(`未找到 ${filename}`);
+      return decryptEnvelope(await resp.json(), pw);
+    }
+
+    function fmtTime(iso) {
+      if (!iso) return '—';
+      const d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return esc(iso);
+      const diff = Math.floor((Date.now() - d.getTime()) / 60000);
+      if (diff >= 0 && diff < 1) return '刚刚';
+      if (diff >= 1 && diff < 60) return `${diff} 分钟前`;
+      if (diff >= 60 && diff < 1440) return `${Math.floor(diff / 60)} 小时前`;
+      const p = n => String(n).padStart(2, '0');
+      return `${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+    }
+
+    function syncHash() {
+      if (!navState.projectId) {
+        history.replaceState(null, '', '#home');
+      } else {
+        history.replaceState(null, '', `#p=${encodeURIComponent(navState.projectId)}&tab=${navState.tab}`);
+      }
+    }
+
+    function readHash() {
+      const h = location.hash.replace(/^#/, '');
+      if (!h || h === 'home') { navState.projectId = null; return; }
+      const params = new URLSearchParams(h);
+      const pid = params.get('p');
+      const tab = params.get('tab');
+      if (pid && (rootData?.projects || []).some(p => p.id === pid)) {
+        navState.projectId = pid;
+        navState.tab = (tab === 'detail') ? 'detail' : 'state';
+      } else {
+        navState.projectId = null;
+      }
+    }
+
+    async function openProject(pid, tab = 'state') {
+      navState.projectId = pid;
+      navState.tab = tab;
+      syncHash();
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      renderAll();
+      if (tab === 'detail') {
+        await ensureProjectMedia(pid);
+      }
+    }
+
+    async function ensureProjectMedia(pid) {
+      const proj = (rootData?.projects || []).find(p => p.id === pid);
+      if (!proj?.media_file || mediaCache[proj.media_file] || !activePassphrase) return;
+      const box = document.getElementById('gallery-mount');
+      if (box) box.innerHTML = `<div class="panel" style="text-align:center;color:var(--mute)">正在本地 AES-256 解密实际 Bench 场景对拍照…</div>`;
+      try {
+        mediaCache[proj.media_file] = await loadEncryptedFile(proj.media_file, activePassphrase);
+        if (navState.projectId === pid && navState.tab === 'detail') {
+          renderGallery(proj);
+        }
+      } catch (e) {
+        if (box) box.innerHTML = `<div class="panel warn">加密图片包加载失败：${esc(e.message || e)}</div>`;
+      }
+    }
+
+    function renderTopbar() {
+      document.getElementById('sync-badge').textContent = `同步于 ${fmtTime(rootData?.updated_at)}`;
+      const pills = document.getElementById('proj-pills');
+      const projects = rootData?.projects || [];
+      pills.innerHTML = projects.map(p => `
+        <button class="btn ${navState.projectId === p.id ? 'active' : ''}" data-nav-p="${esc(p.id)}" type="button">
+          <span class="dot ${esc(p.light || 'gray')}" style="margin-right:5px;vertical-align:middle"></span>${esc(p.name)}
+        </button>
+      `).join('');
+      pills.querySelectorAll('[data-nav-p]').forEach(btn => {
+        btn.addEventListener('click', () => openProject(btn.dataset.navP, 'state'));
+      });
+    }
+
+    function renderHome() {
+      const root = document.getElementById('view-root');
+      const projects = rootData?.projects || [];
+      root.innerHTML = `
+        <div class="home-head">
+          <h1>项目主目录</h1>
+          <span style="font-size:12.5px;color:var(--mute)">共 ${projects.length} 个活跃项目 · 点击进入双页审阅</span>
+        </div>
+        <p class="home-sub">${esc(rootData?.home_note || '每个项目包含 ① Current State 简短汇报（验证重点与卡点）与 ② 详细页（科学问题、测评安排与实际 Bench 场景对拍照）。')}</p>
+
+        <section class="proj-grid">
+          ${projects.map(p => `
+            <article class="proj-card is-${esc(p.light || 'gray')}">
+              <div class="proj-card-top">
+                <h2 class="proj-name"><span class="dot ${esc(p.light || 'gray')}"></span>${esc(p.name)}</h2>
+                <span class="proj-tag">${esc(p.target || p.stage || '进行中')}</span>
+              </div>
+              <p class="proj-desc">${esc(p.summary || '')}</p>
+              ${p.top_blocker ? `<div class="proj-blocker"><strong>当前卡点：</strong>${esc(p.top_blocker)}</div>` : ''}
+              <div style="font-size:12px;color:var(--mute)">
+                ${esc(p.quick_metrics || '')}
+              </div>
+              <div class="proj-actions">
+                <button class="btn primary" data-go-state="${esc(p.id)}" type="button">① Current State 简报</button>
+                <button class="btn" data-go-detail="${esc(p.id)}" type="button">② 详细页 & 实拍对照</button>
+              </div>
+            </article>
+          `).join('')}
+
+          <article class="proj-card is-placeholder">
+            <div class="proj-card-top">
+              <h2 class="proj-name"><span class="dot gray"></span>+ 接入更多项目（师兄课题 / 其他 Auto 线）</h2>
+              <span class="proj-tag">预留槽位</span>
+            </div>
+            <p class="proj-desc">按相同两页结构（Current State 简报 + 详细页）追加到加密 JSON 即可自动出现在主目录与顶栏切换，无需改网页代码。</p>
+          </article>
+        </section>
+      `;
+
+      root.querySelectorAll('[data-go-state]').forEach(b => b.addEventListener('click', () => openProject(b.dataset.goState, 'state')));
+      root.querySelectorAll('[data-go-detail]').forEach(b => b.addEventListener('click', () => openProject(b.dataset.goDetail, 'detail')));
+    }
+
+    function renderProjectShell(proj) {
+      return `
+        <header class="proj-header">
+          <div>
+            <h1><span class="dot ${esc(proj.light || 'gray')}"></span>${esc(proj.name)}</h1>
+            <div class="proj-meta">${esc(proj.subtitle || '')} · 目标：${esc(proj.target || '—')} · 更新于 ${fmtTime(proj.updated_at)}</div>
+          </div>
+          <div class="page-tabs" role="tablist">
+            <button class="tab-btn ${navState.tab === 'state' ? 'active' : ''}" data-tab="state" type="button">① Current State</button>
+            <button class="tab-btn ${navState.tab === 'detail' ? 'active' : ''}" data-tab="detail" type="button">② 详细页 & 实拍</button>
+          </div>
+        </header>
+        <div id="proj-body"></div>
+      `;
+    }
+
+    function renderCurrentState(proj) {
+      const cs = proj.current_state || {};
+      const body = document.getElementById('proj-body');
+      const blockers = cs.blockers || [];
+      const items = cs.verifying || [];
+      const budget = cs.budget || [];
+
+      body.innerHTML = `
+        ${cs.headline ? `<p style="margin:0 0 14px;font-size:14px;color:var(--ink)">${esc(cs.headline)}</p>` : ''}
+
+        ${budget.length ? `<div class="budget-bar">${budget.map(x => `<span>${esc(x.label)}：<b class="mono">${esc(x.value)}</b></span>`).join('')}</div>` : ''}
+
+        ${blockers.length ? `
+          <section class="panel warn">
+            <h2>当前核心卡点与待 Verify（${blockers.length}）</h2>
+            <ul>${blockers.map(b => `<li><strong>${esc(b.title)}：</strong>${esc(b.detail)}</li>`).join('')}</ul>
+          </section>
+        ` : ''}
+
+        <div style="display:flex;justify-content:space-between;align-items:center;margin:16px 0 10px">
+          <h2 style="margin:0;font-size:15px">目前正在验证 / 准备验证的内容</h2>
+          <span style="font-size:12px;color:var(--mute)">红/黄=待核验 · 绿=推进中 · 灰=已止损</span>
+        </div>
+
+        <section class="state-grid">
+          ${items.map(it => `
+            <article class="s-card is-${esc(it.light || 'gray')}">
+              <div class="s-top">
+                <div>
+                  <div class="s-title"><span class="dot ${esc(it.light || 'gray')}"></span>${esc(it.name)}</div>
+                  <div class="s-stage">${esc(it.stage || '')}</div>
+                </div>
+                <div class="s-num">
+                  <div class="s-val mono">${esc(it.metric || '—')}</div>
+                  <div class="s-sub">${esc(it.metric_note || '')}</div>
+                </div>
+              </div>
+              <div class="kv">
+                ${it.verifying ? `<div class="kv-row"><span class="k-badge warn">验证</span><span>${esc(it.verifying)}</span></div>` : ''}
+                ${it.pass ? `<div class="kv-row"><span class="k-badge pass">过线</span><span>${esc(it.pass)}</span></div>` : ''}
+                ${it.kill ? `<div class="kv-row"><span class="k-badge kill">止损</span><span>${esc(it.kill)}</span></div>` : ''}
+              </div>
+            </article>
+          `).join('')}
+        </section>
+
+        ${cs.next_step ? `
+          <section class="panel">
+            <h2>近期关键动作</h2>
+            <ul>${cs.next_step.map(s => `<li>${esc(s)}</li>`).join('')}</ul>
+          </section>
+        ` : ''}
+
+        <div style="display:flex;justify-content:flex-end;margin-top:14px">
+          <button id="jump-detail-btn" class="btn primary" type="button">进入第 2 页：查看科学问题、测评安排与实际 Bench 场景对拍照 →</button>
+        </div>
+      `;
+
+      document.getElementById('jump-detail-btn')?.addEventListener('click', () => openProject(proj.id, 'detail'));
+    }
+
+    function renderDetailPage(proj) {
+      const dt = proj.detail || {};
+      const rq = dt.research_question || {};
+      const plan = dt.eval_plan || {};
+      const tracks = dt.tracks || [];
+      const body = document.getElementById('proj-body');
+
+      body.innerHTML = `
+        <div class="toc">
+          <a href="#sec-rq">1. 科学问题与差异边界</a>
+          <a href="#sec-plan">2. 测评安排与验收规范</a>
+          <a href="#sec-tracks">3. 实测进展与明细表</a>
+          <a href="#sec-gallery">4. 实际 Bench 场景对拍照</a>
+        </div>
+
+        <!-- 1. 科学问题 -->
+        <section id="sec-rq" class="panel">
+          <h2>1. 想让场景回答的核心科学问题</h2>
+          ${rq.question_en || rq.question_zh ? `
+            <div class="rq-quote">
+              ${rq.question_en ? `<div class="rq-en">${esc(rq.question_en)}</div>` : ''}
+              ${rq.question_zh ? `<div class="rq-zh">${esc(rq.question_zh)}</div>` : ''}
+            </div>
+          ` : ''}
+          <div class="two-col">
+            <div>
+              <h3>直观场景动机</h3>
+              <p style="margin:0;font-size:13px;color:var(--ink)">${esc(rq.intuition || '')}</p>
+            </div>
+            <div>
+              <h3>可证伪预期与区分反例</h3>
+              <p style="margin:0;font-size:13px;color:var(--ink)">${esc(rq.falsifiable || '')}</p>
+            </div>
+          </div>
+
+          ${(rq.related_works || []).length ? `
+            <h3>与已有工作的精确边界</h3>
+            <div class="tw">
+              <table>
+                <thead><tr><th>相关工作</th><th>对方已做到</th><th>本项目差异与主张边界</th></tr></thead>
+                <tbody>${rq.related_works.map(w => `
+                  <tr>
+                    <td><strong>${esc(w.name)}</strong><div style="font-size:11.5px;color:var(--mute)">${esc(w.venue || '')}</div></td>
+                    <td>${esc(w.theirs)}</td>
+                    <td>${esc(w.ours)}</td>
+                  </tr>
+                `).join('')}</tbody>
+              </table>
+            </div>
+          ` : ''}
+        </section>
+
+        <!-- 2. 整体测评安排与验收规范 -->
+        <section id="sec-plan" class="panel">
+          <h2>2. 整体测评安排、验收边界与判分协议</h2>
+          ${(plan.composition || []).length ? `
+            <h3>题库分层与实跑构成</h3>
+            <div class="tw">
+              <table>
+                <thead><tr><th>分组 / 模块</th><th>规模</th><th>核心职责与统计口径</th><th>当前状态</th></tr></thead>
+                <tbody>${plan.composition.map(c => `
+                  <tr>
+                    <td><strong>${esc(c.group)}</strong></td>
+                    <td class="mono">${esc(c.size)}</td>
+                    <td>${esc(c.role)}</td>
+                    <td><span class="lv ${LEVEL_CLS[c.level] || 'pre'}">${esc(c.status)}</span></td>
+                  </tr>
+                `).join('')}</tbody>
+              </table>
+            </div>
+          ` : ''}
+
+          <div class="two-col" style="margin-top:12px">
+            <div>
+              <h3>硬性验收与判分协议</h3>
+              <div class="kv">
+                ${(plan.protocols || []).map(p => `<div class="kv-row"><span class="k-badge ${esc(p.tone || '')}">${esc(p.tag)}</span><span>${esc(p.text)}</span></div>`).join('')}
+              </div>
+            </div>
+            <div>
+              <h3>投稿前必须闭环的分析清单</h3>
+              <ul>${(plan.pre_submit || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. 实测进展与明细表 -->
+        <section id="sec-tracks" class="panel">
+          <h2>3. 各子线实测明细与历史止损复盘</h2>
+          ${tracks.map(t => `
+            <div style="padding:12px 0;border-top:1px solid var(--line)">
+              <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px">
+                <div style="font-weight:650;font-size:14px;display:flex;align-items:center;gap:7px">
+                  <span class="dot ${esc(t.light || 'gray')}"></span>${esc(t.name)}
+                  <span class="mini-tag">${esc(t.stage || '')}</span>
+                </div>
+                <span class="mono" style="font-size:13px;font-weight:650">${esc(t.metric_summary || '')}</span>
+              </div>
+              <div class="kv" style="margin-bottom:6px">
+                ${t.boundary?.pass ? `<div class="kv-row"><span class="k-badge pass">过线</span><span>${esc(t.boundary.pass)}</span></div>` : ''}
+                ${t.boundary?.kill ? `<div class="kv-row"><span class="k-badge kill">止损</span><span>${esc(t.boundary.kill)}</span></div>` : ''}
+                ${t.boundary?.out_of_scope ? `<div class="kv-row"><span class="k-badge">边界</span><span style="color:var(--mute)">${esc(t.boundary.out_of_scope)}</span></div>` : ''}
+              </div>
+              ${t.checks?.length ? `<div class="checks">${t.checks.map(c => `<span class="chk ${c.ok ? 'ok' : 'warn'}">${c.ok ? '✓' : '⚠'} ${esc(c.label)}</span>`).join('')}</div>` : ''}
+              ${t.rows?.length ? `
+                <div class="tw" style="margin-top:6px">
+                  <table>
+                    <thead><tr><th>方案 / 题组</th><th>观测结果</th><th>开销 / 备注</th><th>级别</th></tr></thead>
+                    <tbody>${t.rows.map(r => `
+                      <tr>
+                        <td>${esc(r.arm)}</td>
+                        <td class="mono">${esc(r.score)}</td>
+                        <td class="mono" style="color:var(--mute)">${esc(r.cost || '—')}</td>
+                        <td><span class="lv ${LEVEL_CLS[r.level] || 'pre'}">${esc(r.level || '初步')}</span></td>
+                      </tr>
+                    `).join('')}</tbody>
+                  </table>
+                </div>
+              ` : ''}
+              ${t.notes ? `<div class="note-box"><strong>核查注记：</strong>${esc(t.notes)}</div>` : ''}
+              ${t.evidence ? `<div style="margin-top:5px;font-size:12px;color:var(--mute)">证据：<code>${esc(t.evidence)}</code></div>` : ''}
+            </div>
+          `).join('')}
+        </section>
+
+        <!-- 4. 实际 Bench 场景对拍照 -->
+        <section id="sec-gallery">
+          <div id="gallery-mount"></div>
+        </section>
+      `;
+
+      renderGallery(proj);
+    }
+
+    function renderGallery(proj) {
+      const mount = document.getElementById('gallery-mount');
+      if (!mount) return;
+      if (!proj.media_file) {
+        mount.innerHTML = `<div class="panel"><h2>4. 实际 Bench 场景对拍照</h2><p style="color:var(--mute);margin:0">该项目暂未挂载加密场景图包。</p></div>`;
+        return;
+      }
+      const media = mediaCache[proj.media_file];
+      if (!media) {
+        mount.innerHTML = `<div class="panel" style="text-align:center;color:var(--mute)">正在本地 AES-256 解密实际 Bench 场景对拍照…</div>`;
+        return;
+      }
+
+      const allPairs = media.pairs || [];
+      const cats = ['all', ...Array.from(new Set(allPairs.map(p => p.cat).filter(Boolean)))];
+
+      const filtered = allPairs.filter(p => {
+        if (navState.catFilter !== 'all' && p.cat !== navState.catFilter) return false;
+        if (navState.useFilter === 'main30' && !['单目标', '双解'].includes(p.use)) return false;
+        if (navState.useFilter === 't2d10' && p.t2d_group !== '相近10对') return false;
+        if (navState.useFilter === 'other20' && p.t2d_group !== '其他20对') return false;
+        if (navState.useFilter === 'choice' && p.use !== '选路') return false;
+        if (navState.useFilter === 'oob' && p.ask_check !== '越界') return false;
+        if (navState.useFilter === 'issue' && !['待改', '诊断', '撤下'].includes(p.use)) return false;
+        if (navState.search.trim()) {
+          const q = navState.search.trim().toLowerCase();
+          const blob = `${p.id} ${p.title} ${p.cat} ${p.type} ${p.use} ${p.weather} ${p.note} ${p.t2d_advice}`.toLowerCase();
+          if (!blob.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const limit = navState.showAllPairs ? filtered.length : 12;
+      const shown = filtered.slice(0, limit);
+
+      mount.innerHTML = `
+        <div class="panel" style="margin-bottom:12px">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:10px">
+            <h2 style="margin:0">4. 实际 Bench 场景对拍照（共 ${allPairs.length} 对 · 当前显示 ${filtered.length} 对）</h2>
+            <span style="font-size:12px;color:var(--mute)">全量实拍对照 · 已 AES-256 加密托管 · 点击任意图片放大双侧对照</span>
+          </div>
+
+          <div class="gallery-controls">
+            <div class="g-group">
+              <button class="btn ${navState.imgMode === 'ask' ? 'active' : ''}" data-im="ask" type="button">计划首问帧（近景辨物）</button>
+              <button class="btn ${navState.imgMode === 'early' ? 'active' : ''}" data-im="early" type="button">界限前最后同帧（严格无泄漏）</button>
+            </div>
+            <div class="g-group">
+              <select id="g-cat" class="g-select" aria-label="按主类筛选">
+                ${cats.map(c => `<option value="${esc(c)}" ${navState.catFilter === c ? 'selected' : ''}>${c === 'all' ? '全部主类' : esc(c)}</option>`).join('')}
+              </select>
+              <select id="g-use" class="g-select" aria-label="按分组筛选">
+                <option value="all" ${navState.useFilter === 'all' ? 'selected' : ''}>全部分组 (51)</option>
+                <option value="main30" ${navState.useFilter === 'main30' ? 'selected' : ''}>主行为候选 (30)</option>
+                <option value="t2d10" ${navState.useFilter === 't2d10' ? 'selected' : ''}>直接相近子集 (10)</option>
+                <option value="other20" ${navState.useFilter === 'other20' ? 'selected' : ''}>主行为其余子集 (20)</option>
+                <option value="choice" ${navState.useFilter === 'choice' ? 'selected' : ''}>双通道选路 (5)</option>
+                <option value="oob" ${navState.useFilter === 'oob' ? 'selected' : ''}>首问越界待重采</option>
+                <option value="issue" ${navState.useFilter === 'issue' ? 'selected' : ''}>待改 / 诊断 / 撤下</option>
+              </select>
+              <input id="g-search" class="g-search" type="search" value="${esc(navState.search)}" placeholder="搜索题号或关键词..." />
+            </div>
+          </div>
+
+          <div class="g-grid">
+            ${shown.length ? shown.map(p => {
+              const pairImgs = navState.imgMode === 'early'
+                ? ((p.early && p.early[0] && p.early[1]) ? p.early : null)
+                : ((p.ask && p.ask[0] && p.ask[1]) ? p.ask : null);
+              const fallbackImgs = !pairImgs
+                ? ((p.ask && p.ask[0] && p.ask[1]) ? p.ask : (p.early && p.early[0] && p.early[1]) ? p.early : null)
+                : null;
+              const imgs = pairImgs || fallbackImgs;
+              const frameBadge = pairImgs
+                ? (navState.imgMode === 'early' ? '界限前同帧' : '计划首问帧')
+                : '回退可用帧';
+              const askCls = p.ask_check === '越界' ? 'no' : p.ask_check === '通过' ? 'ok' : 'pre';
+
+              return `<article class="pair-card">
+                <div class="pair-head">
+                  <div class="pair-title"><span class="mono" style="color:var(--accent);margin-right:6px">${esc(p.id)}</span>${esc(p.title)}</div>
+                  <div class="pair-tags">
+                    <span class="mini-tag">${esc(p.cat)} · ${esc(p.use)}</span>
+                    <span class="mini-tag">${esc(p.weather)} · R${esc(p.route)}</span>
+                    ${p.t2d_group ? `<span class="mini-tag">${esc(p.t2d_group)}</span>` : ''}
+                    <span class="lv ${askCls}">首问: ${esc(p.ask_check || '—')}</span>
+                    <span class="mini-tag">${frameBadge}</span>
+                  </div>
+                </div>
+
+                <div class="pair-imgs">
+                  ${[0, 1].map(idx => {
+                    const sideLabel = idx === 0 ? `左侧 ${p.left_id}` : `右侧 ${p.right_id}`;
+                    const obs = idx === 0 ? p.left_obs : p.right_obs;
+                    const src = imgs && imgs[idx] ? `data:image/jpeg;base64,${imgs[idx]}` : '';
+                    return `<figure class="shot">
+                      ${src ? `<img loading="lazy" src="${src}" data-zoom="${esc(p.id)}" alt="${esc(p.id + ' ' + sideLabel)}" />` : `<div class="shot-missing">该视角无同帧原图</div>`}
+                      <figcaption class="shot-cap">
+                        <strong>${esc(sideLabel)}</strong>
+                        <span style="color:var(--mute)">参考车：${esc(obs || '—')}</span>
+                      </figcaption>
+                    </figure>`;
+                  }).join('')}
+                </div>
+
+                <div class="pair-foot">
+                  <div><strong>参考车判分：</strong>${esc(p.ref_status)} · 双侧安全 ${esc(p.both_safe)} · 区分 ${esc(p.distinguished)}（${esc(p.score_note)}）</div>
+                  ${p.note ? `<div><strong>审片关注：</strong>${esc(p.note)}</div>` : ''}
+                  ${p.t2d_advice ? `<div><strong>边界建议：</strong>${esc(p.t2d_advice)}</div>` : ''}
+                </div>
+              </article>`;
+            }).join('') : `<div style="text-align:center;padding:24px;color:var(--mute)">当前筛选条件下无匹配场景对</div>`}
+          </div>
+
+          ${filtered.length > limit ? `
+            <div style="text-align:center;margin-top:14px">
+              <button id="show-all-btn" class="btn primary" type="button">展开全部 ${filtered.length} 对实拍对比图（剩余 ${filtered.length - limit} 对）</button>
+            </div>
+          ` : ''}
+        </div>
+      `;
+
+      mount.querySelectorAll('[data-im]').forEach(btn => {
+        btn.addEventListener('click', () => { navState.imgMode = btn.dataset.im; renderGallery(proj); });
+      });
+      document.getElementById('g-cat')?.addEventListener('change', e => {
+        navState.catFilter = e.target.value; navState.showAllPairs = false; renderGallery(proj);
+      });
+      document.getElementById('g-use')?.addEventListener('change', e => {
+        navState.useFilter = e.target.value; navState.showAllPairs = false; renderGallery(proj);
+      });
+      document.getElementById('g-search')?.addEventListener('input', e => {
+        navState.search = e.target.value; navState.showAllPairs = false; renderGallery(proj);
+      });
+      document.getElementById('show-all-btn')?.addEventListener('click', () => {
+        navState.showAllPairs = true; renderGallery(proj);
+      });
+      mount.querySelectorAll('[data-zoom]').forEach(img => {
+        img.addEventListener('click', () => {
+          const p = allPairs.find(x => x.id === img.dataset.zoom);
+          if (!p) return;
+          const imgs = (navState.imgMode === 'early' && p.early?.[0] && p.early?.[1]) ? p.early : (p.ask?.[0] && p.ask?.[1] ? p.ask : p.early);
+          if (!imgs) return;
+          document.getElementById('lb-title').textContent = `${p.id} ${p.title} · 左(${p.left_id}: ${p.left_obs}) vs 右(${p.right_id}: ${p.right_obs})`;
+          document.getElementById('lb-body').innerHTML = [0, 1].map(i =>
+            `<div><img src="data:image/jpeg;base64,${imgs[i]}" alt="" /><div style="font-size:12px;color:var(--mute);margin-top:4px">${i === 0 ? '左侧 ' + esc(p.left_id) + ' · ' + esc(p.left_obs) : '右侧 ' + esc(p.right_id) + ' · ' + esc(p.right_obs)}</div></div>`
+          ).join('');
+          document.getElementById('lightbox').showModal();
+        });
+      });
+    }
+
+    function renderAll() {
+      renderTopbar();
+      const root = document.getElementById('view-root');
+      if (!navState.projectId) {
+        renderHome();
+        return;
+      }
+      const proj = (rootData?.projects || []).find(p => p.id === navState.projectId);
+      if (!proj) {
+        navState.projectId = null;
+        renderHome();
+        return;
+      }
+      root.innerHTML = renderProjectShell(proj);
+      root.querySelectorAll('[data-tab]').forEach(btn => {
+        btn.addEventListener('click', () => openProject(proj.id, btn.dataset.tab));
+      });
+      if (navState.tab === 'detail') renderDetailPage(proj);
+      else renderCurrentState(proj);
+    }
+
+    async function unlockWith(pw) {
+      const data = await loadEncryptedFile('status.enc', pw);
+      activePassphrase = pw;
+      rootData = data;
+      readHash();
+      document.getElementById('gate-view').classList.add('hidden');
+      document.getElementById('app-shell').classList.remove('hidden');
+      renderAll();
+      if (navState.projectId && navState.tab === 'detail') {
+        await ensureProjectMedia(navState.projectId);
+      }
+    }
+
+    function lockApp() {
+      activePassphrase = null;
+      rootData = null;
+      for (const k of Object.keys(mediaCache)) delete mediaCache[k];
+      localStorage.removeItem(STORAGE_KEY);
+      document.getElementById('key-input').value = '';
+      document.getElementById('gate-err').textContent = '';
+      document.getElementById('app-shell').classList.add('hidden');
+      document.getElementById('gate-view').classList.remove('hidden');
+    }
+
+    const savedTheme = localStorage.getItem(THEME_KEY);
+    if (savedTheme) document.documentElement.setAttribute('data-theme', savedTheme);
+
+    document.getElementById('home-btn').addEventListener('click', () => {
+      navState.projectId = null; syncHash(); renderAll();
+    });
+    document.getElementById('theme-btn').addEventListener('click', () => {
+      const cur = document.documentElement.getAttribute('data-theme');
+      const isDark = cur === 'dark' || (!cur && window.matchMedia('(prefers-color-scheme: dark)').matches);
+      const next = isDark ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      localStorage.setItem(THEME_KEY, next);
+    });
+    document.getElementById('lock-btn').addEventListener('click', lockApp);
+    document.getElementById('refresh-btn').addEventListener('click', async () => {
+      if (!activePassphrase) return;
+      const btn = document.getElementById('refresh-btn');
+      btn.textContent = '同步中...';
+      try {
+        for (const k of Object.keys(mediaCache)) delete mediaCache[k];
+        await unlockWith(activePassphrase);
+      } catch (e) {
+        alert(e.message || '刷新失败');
+      } finally {
+        btn.textContent = '刷新';
+      }
+    });
+    document.getElementById('lb-close').addEventListener('click', () => document.getElementById('lightbox').close());
+    document.getElementById('lightbox').addEventListener('click', e => {
+      if (e.target.id === 'lightbox') e.target.close();
+    });
+    document.getElementById('toggle-eye').addEventListener('click', () => {
+      const inp = document.getElementById('key-input');
+      const btn = document.getElementById('toggle-eye');
+      inp.type = inp.type === 'password' ? 'text' : 'password';
+      btn.textContent = inp.type === 'password' ? '显示' : '隐藏';
+    });
+    document.getElementById('unlock-form').addEventListener('submit', async e => {
+      e.preventDefault();
+      const pw = document.getElementById('key-input').value.trim();
+      const btn = document.getElementById('unlock-btn');
+      const err = document.getElementById('gate-err');
+      if (!pw) return;
+      btn.disabled = true; btn.textContent = '解密中...'; err.textContent = '';
+      try {
+        await unlockWith(pw);
+        if (document.getElementById('remember-box').checked) localStorage.setItem(STORAGE_KEY, pw);
+        else localStorage.removeItem(STORAGE_KEY);
+      } catch (ex) {
+        err.textContent = ex.name === 'OperationError' ? '口令错误或密文校验未通过' : (ex.message || '解锁失败');
+      } finally {
+        btn.disabled = false; btn.textContent = '解锁';
+      }
+    });
+    window.addEventListener('hashchange', () => {
+      if (!rootData) return;
+      readHash();
+      renderAll();
+      if (navState.projectId && navState.tab === 'detail') ensureProjectMedia(navState.projectId);
+    });
+
+    (async () => {
+      const cached = localStorage.getItem(STORAGE_KEY);
+      if (!cached) return;
+      try { await unlockWith(cached); }
+      catch { localStorage.removeItem(STORAGE_KEY); }
+    })();
+  </script>
+</body>
+</html>
