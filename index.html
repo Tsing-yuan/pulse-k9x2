@@ -255,6 +255,46 @@
     .note-box { margin-top: 8px; padding: 8px 10px; border-radius: 8px; background: var(--subbg); font-size: 12.5px; color: var(--mute); }
     code { font-size: 12px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--ink); word-break: break-all; }
 
+    /* ===== 电话评审详细页扩展模块 ===== */
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 9px; margin: 10px 0 14px; }
+    .kpi-tile { background: var(--subbg); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+    .kpi-val { font-size: 18px; font-weight: 700; line-height: 1.25; }
+    .kpi-lbl { font-size: 11.5px; color: var(--mute); margin-top: 3px; }
+    .sub-card { border: 1px solid var(--line); background: var(--subbg); border-radius: 10px; padding: 11px 13px; margin-bottom: 10px; }
+    .sub-card h4 { margin: 0 0 6px; font-size: 13.5px; font-weight: 650; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .sub-card p { margin: 0 0 6px; font-size: 12.5px; color: var(--mute); }
+    .prompt-pre {
+      margin: 6px 0 0; padding: 9px 11px; border-radius: 8px; border: 1px solid var(--line);
+      background: var(--card); color: var(--ink); font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      white-space: pre-wrap; word-break: break-word; overflow-x: auto; user-select: text;
+    }
+    .issue-list { display: grid; gap: 9px; margin-top: 8px; }
+    .issue-card {
+      border: 1px solid var(--line); border-left: 4px solid var(--mute); border-radius: 9px;
+      padding: 10px 13px; background: var(--subbg);
+    }
+    .issue-card.p0 { border-left-color: var(--r); }
+    .issue-card.p1 { border-left-color: var(--y); }
+    .issue-card.p2 { border-left-color: var(--accent); }
+    .issue-card.done { border-left-color: var(--g); }
+    .issue-head { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; font-size: 13.5px; font-weight: 650; margin-bottom: 4px; }
+    .issue-body { font-size: 12.5px; color: var(--ink); line-height: 1.55; }
+    .issue-meta { font-size: 12px; color: var(--mute); margin-top: 4px; }
+    .prio {
+      font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 4px; color: #fff; flex: none;
+    }
+    .prio.p0 { background: var(--r); } .prio.p1 { background: #c2870e; } .prio.p2 { background: var(--accent); } .prio.done { background: var(--g); }
+    .callout-red {
+      background: color-mix(in srgb, var(--r) 8%, var(--card));
+      border: 1px solid color-mix(in srgb, var(--r) 35%, var(--line));
+      border-radius: 10px; padding: 10px 13px; margin: 8px 0 12px; font-size: 13px;
+    }
+    .tbl-cap { font-size: 12px; color: var(--mute); margin: 4px 0 6px; }
+    tr.row-sum td { font-weight: 700; border-top: 2px solid var(--line); background: var(--subbg); }
+    details.fold { border: 1px solid var(--line); border-radius: 9px; padding: 8px 12px; background: var(--subbg); margin-top: 10px; }
+    details.fold summary { cursor: pointer; font-weight: 650; font-size: 13px; color: var(--ink); }
+    .small-num { font-size: 12px; }
+
     /* ===== 实际 Bench 场景对拍照画廊 ===== */
     .gallery-controls {
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
@@ -622,7 +662,7 @@
         ` : ''}
 
         <div style="display:flex;justify-content:flex-end;margin-top:14px">
-          <button id="jump-detail-btn" class="btn primary" type="button">进入第 2 页：查看科学问题、测评安排与实际 Bench 场景对拍照 →</button>
+          <button id="jump-detail-btn" class="btn primary" type="button">进入第 2 页：查看全部实验得分、Prompt 原句、问题清单与实拍 →</button>
         </div>
       `;
 
@@ -632,16 +672,37 @@
     function renderDetailPage(proj) {
       const dt = proj.detail || {};
       const rq = dt.research_question || {};
+      const sc = dt.scores || null;
+      const qa = dt.qa_setup || null;
+      const iss = dt.issues || null;
       const plan = dt.eval_plan || {};
       const tracks = dt.tracks || [];
       const body = document.getElementById('proj-body');
 
+      const renderTable = (t) => `
+        ${t.title ? `<h3 style="margin-top:14px">${esc(t.title)}</h3>` : ''}
+        ${t.caption ? `<div class="tbl-cap">${esc(t.caption)}</div>` : ''}
+        <div class="tw">
+          <table>
+            <thead><tr>${(t.headers || []).map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead>
+            <tbody>${(t.rows || []).map(row => {
+              const cells = Array.isArray(row) ? row : (row.cells || []);
+              const cls = (!Array.isArray(row) && row.sum) ? ' class="row-sum"' : '';
+              return `<tr${cls}>${cells.map((c, i) => `<td class="${i > 0 ? 'mono small-num' : 'small-num'}">${esc(c)}</td>`).join('')}</tr>`;
+            }).join('')}</tbody>
+          </table>
+        </div>
+        ${t.note ? `<div class="note-box">${esc(t.note)}</div>` : ''}
+      `;
+
       body.innerHTML = `
         <div class="toc">
-          <a href="#sec-rq">1. 科学问题与差异边界</a>
-          <a href="#sec-plan">2. 测评安排与验收规范</a>
-          <a href="#sec-tracks">3. 实测进展与明细表</a>
-          <a href="#sec-gallery">4. 实际 Bench 场景对拍照</a>
+          <a href="#sec-rq">1. 科学问题</a>
+          ${sc ? `<a href="#sec-scores">2. 全部实验得分</a>` : ''}
+          ${qa ? `<a href="#sec-prompts">3. 问题设置与 Prompt 原句</a>` : ''}
+          ${iss ? `<a href="#sec-issues">4. 遇到的问题与待拍板</a>` : ''}
+          <a href="#sec-plan">5. 协议与子线复盘</a>
+          <a href="#sec-gallery">6. 场景实拍归档 (51对旧版)</a>
         </div>
 
         <!-- 1. 科学问题 -->
@@ -651,6 +712,20 @@
             <div class="rq-quote">
               ${rq.question_en ? `<div class="rq-en">${esc(rq.question_en)}</div>` : ''}
               ${rq.question_zh ? `<div class="rq-zh">${esc(rq.question_zh)}</div>` : ''}
+            </div>
+          ` : ''}
+          ${(rq.sub_questions || []).length ? `
+            <div class="tw" style="margin-bottom:10px">
+              <table>
+                <thead><tr><th>子问题</th><th>目前拿到了什么证据</th><th>真实缺口 / 能否回答</th></tr></thead>
+                <tbody>${rq.sub_questions.map(q => `
+                  <tr>
+                    <td><strong>${esc(q.q)}</strong></td>
+                    <td class="small-num">${esc(q.evidence)}</td>
+                    <td class="small-num">${esc(q.gap)}</td>
+                  </tr>
+                `).join('')}</tbody>
+              </table>
             </div>
           ` : ''}
           <div class="two-col">
@@ -681,9 +756,94 @@
           ` : ''}
         </section>
 
-        <!-- 2. 整体测评安排与验收规范 -->
+        ${sc ? `
+        <!-- 2. 全部实验得分 -->
+        <section id="sec-scores" class="panel">
+          <h2>2. 现在的全部实验得分总表（冻结单一数据源）</h2>
+          ${sc.snapshot_note ? `<div class="note-box" style="margin-top:0">${esc(sc.snapshot_note)}</div>` : ''}
+          ${(sc.kpis || []).length ? `
+            <div class="kpi-grid">
+              ${sc.kpis.map(k => `
+                <div class="kpi-tile">
+                  <div class="kpi-val mono" style="${k.color ? 'color:' + esc(k.color) : ''}">${esc(k.val)}</div>
+                  <div class="kpi-lbl">${esc(k.label)}</div>
+                </div>
+              `).join('')}
+            </div>
+          ` : ''}
+          ${(sc.tables || []).map(renderTable).join('')}
+          ${sc.families_table ? `
+            <details class="fold" open>
+              <summary>${esc(sc.families_table.title || '24 个场景家族完整得分表')}</summary>
+              ${renderTable({ ...sc.families_table, title: '' })}
+            </details>
+          ` : ''}
+        </section>
+        ` : ''}
+
+        ${qa ? `
+        <!-- 3. 问题设置与 Prompt 原句 -->
+        <section id="sec-prompts" class="panel">
+          <h2>3. 问答问题设置与逐字 Prompt 原句</h2>
+          ${qa.callout ? `<div class="callout-red">${esc(qa.callout)}</div>` : ''}
+          ${(qa.blocks || []).map(b => `
+            <div class="sub-card">
+              <h4>${esc(b.title)}${b.badge ? `<span class="mini-tag">${esc(b.badge)}</span>` : ''}</h4>
+              ${b.setup ? `<p><strong>设置说明：</strong>${esc(b.setup)}</p>` : ''}
+              ${b.finding ? `<p style="color:var(--ink)"><strong>关键影响：</strong>${esc(b.finding)}</p>` : ''}
+              ${(b.prompts || []).map(pr => `
+                <div style="margin-top:7px">
+                  <div style="font-size:12px;font-weight:600;color:var(--mute)">${esc(pr.label)}</div>
+                  <pre class="prompt-pre">${esc(pr.text)}</pre>
+                </div>
+              `).join('')}
+            </div>
+          `).join('')}
+        </section>
+        ` : ''}
+
+        ${iss ? `
+        <!-- 4. 目前遇到的各种问题与待拍板 -->
+        <section id="sec-issues" class="panel">
+          <h2>4. 目前遇到的各种问题、冷审结果与电话待拍板</h2>
+          ${iss.audit_banner ? `<div class="callout-red">${esc(iss.audit_banner)}</div>` : ''}
+          <div class="issue-list">
+            ${(iss.items || []).map(it => `
+              <div class="issue-card ${esc(it.prio || 'p1')}">
+                <div class="issue-head">
+                  <span class="prio ${esc(it.prio || 'p1')}">${esc(it.prio_label || it.prio?.toUpperCase() || '问题')}</span>
+                  <span>${esc(it.title)}</span>
+                </div>
+                <div class="issue-body">${esc(it.detail)}</div>
+                ${it.impact ? `<div class="issue-meta"><strong>影响 / 建议：</strong>${esc(it.impact)}</div>` : ''}
+              </div>
+            `).join('')}
+          </div>
+          ${(iss.redesign || []).length ? `
+            <h3 style="margin-top:14px">拟议重设计实验蓝图（保留 v1 作外部摸底）</h3>
+            <div class="tw">
+              <table>
+                <thead><tr><th>阶段</th><th>核心做法</th><th>解决哪个硬伤 / 验证判据</th></tr></thead>
+                <tbody>${iss.redesign.map(s => `
+                  <tr>
+                    <td><strong>${esc(s.stage)}</strong></td>
+                    <td class="small-num">${esc(s.how)}</td>
+                    <td class="small-num">${esc(s.goal)}</td>
+                  </tr>
+                `).join('')}</tbody>
+              </table>
+            </div>
+          ` : ''}
+          ${(iss.decisions || []).length ? `
+            <h3 style="margin-top:14px">电话会需要拍板的决策</h3>
+            <ul>${iss.decisions.map(d => `<li style="font-size:13px;margin:5px 0">${esc(d)}</li>`).join('')}</ul>
+          ` : ''}
+        </section>
+        ` : ''}
+
+        <!-- 5. 整体测评安排与验收规范 -->
         <section id="sec-plan" class="panel">
-          <h2>2. 整体测评安排、验收边界与判分协议</h2>
+          <h2>5. 整体测评安排、验收边界与判分协议</h2>
           ${(plan.composition || []).length ? `
             <h3>题库分层与实跑构成</h3>
             <div class="tw">
@@ -715,9 +875,9 @@
           </div>
         </section>
 
-        <!-- 3. 实测进展与明细表 -->
+        <!-- 5b. 实测进展与明细表 -->
         <section id="sec-tracks" class="panel">
-          <h2>3. 各子线实测明细与历史止损复盘</h2>
+          <h2>5.2 各子线实测明细与历史复盘</h2>
           ${tracks.map(t => `
             <div style="padding:12px 0;border-top:1px solid var(--line)">
               <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px">
@@ -754,7 +914,7 @@
           `).join('')}
         </section>
 
-        <!-- 4. 实际 Bench 场景对拍照 -->
+        <!-- 6. 实际 Bench 场景对拍照 -->
         <section id="sec-gallery">
           <div id="gallery-mount"></div>
         </section>
@@ -801,8 +961,8 @@
       mount.innerHTML = `
         <div class="panel" style="margin-bottom:12px">
           <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:10px">
-            <h2 style="margin:0">4. 实际 Bench 场景对拍照（共 ${allPairs.length} 对 · 当前显示 ${filtered.length} 对）</h2>
-            <span style="font-size:12px;color:var(--mute)">全量实拍对照 · 已 AES-256 加密托管 · 点击任意图片放大双侧对照</span>
+            <h2 style="margin:0">6. 实际 Bench 场景对拍照（旧版 51 对归档快照 · 当前显示 ${filtered.length} 对）</h2>
+            <span style="font-size:12px;color:var(--mute)">注：图包为 12-19 加密的 51 对归档（最终成绩分母为 72 对）· 点击放大</span>
           </div>
 
           <div class="gallery-controls">
