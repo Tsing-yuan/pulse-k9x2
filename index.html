@@ -392,6 +392,7 @@
         </div>
         <div class="nav-right">
           <span id="sync-badge" class="mono" style="font-size:12px;color:var(--mute)"></span>
+          <a class="btn primary" href="./handbook.html" style="text-decoration:none">学习手册</a>
           <button id="refresh-btn" class="btn" type="button">刷新</button>
           <button id="theme-btn" class="btn" type="button">主题</button>
           <button id="lock-btn" class="btn" type="button">锁定</button>
@@ -572,8 +573,9 @@
                 ${esc(p.quick_metrics || '')}
               </div>
               <div class="proj-actions">
-                <button class="btn primary" data-go-state="${esc(p.id)}" type="button">① Current State 简报</button>
-                <button class="btn" data-go-detail="${esc(p.id)}" type="button">② 详细页 & 实拍对照</button>
+                <button class="btn primary" data-go-state="${esc(p.id)}" type="button">① 实时进展简报</button>
+                <button class="btn" data-go-detail="${esc(p.id)}" type="button">② 详细数据与实拍</button>
+                <a class="btn" href="./handbook.html" style="text-decoration:none">③ 零基础学习手册</a>
               </div>
             </article>
           `).join('')}

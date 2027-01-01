@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Pulse · 零基础学习手册</title>
+  <style>
+    :root {
+      --bg: #f6f5f2;
+      --card: #ffffff;
+      --ink: #1d1d1f;
+      --mute: #636369;
+      --line: #e2e0da;
+      --accent: #2457d6;
+      --no: #c0392b;
+      --subbg: #faf9f6;
+      --pillbg: #f0eee8;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #141517;
+        --card: #1e1f23;
+        --ink: #ececef;
+        --mute: #9c9ca4;
+        --line: #303238;
+        --accent: #7aa2ff;
+        --no: #ef6b5e;
+        --subbg: #18191c;
+        --pillbg: #272930;
+        color-scheme: dark;
+      }
+    }
+    :root[data-theme="dark"] {
+      --bg: #141517;
+      --card: #1e1f23;
+      --ink: #ececef;
+      --mute: #9c9ca4;
+      --line: #303238;
+      --accent: #7aa2ff;
+      --no: #ef6b5e;
+      --subbg: #18191c;
+      --pillbg: #272930;
+      color-scheme: dark;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font: 15px/1.75 -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .hidden { display: none !important; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-variant-numeric: tabular-nums; }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* Gate */
+    .gate-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+    .gate-card { width: 100%; max-width: 340px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 24px 22px; }
+    .gate-title { margin: 0 0 6px; font-size: 16px; font-weight: 650; }
+    .gate-sub { margin: 0 0 16px; font-size: 12px; color: var(--mute); }
+    .input-row { position: relative; display: flex; align-items: center; }
+    .gate-input { width: 100%; padding: 9px 44px 9px 11px; border-radius: 9px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); font-size: 14px; outline: none; }
+    .gate-input:focus { border-color: var(--accent); }
+    .eye-btn { position: absolute; right: 8px; background: none; border: none; color: var(--mute); cursor: pointer; font-size: 12px; padding: 4px; }
+    .gate-opts { display: flex; align-items: center; justify-content: space-between; margin: 10px 0 14px; font-size: 12px; color: var(--mute); }
+    .gate-opts label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+    .btn-unlock { width: 100%; padding: 9px 14px; border-radius: 9px; border: none; background: var(--accent); color: #fff; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .gate-err { margin-top: 8px; font-size: 12px; color: var(--no); min-height: 18px; }
+
+    /* Topbar */
+    .topbar-outer {
+      position: sticky; top: 0; z-index: 30;
+      background: color-mix(in srgb, var(--bg) 92%, transparent);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--line);
+    }
+    .topbar {
+      max-width: 1140px; margin: 0 auto; padding: 10px 16px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .nav-left, .nav-right { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .btn {
+      padding: 5px 10px; border-radius: 7px; border: 1px solid var(--line);
+      background: var(--card); color: var(--ink); font-size: 12.5px; cursor: pointer; line-height: 1.4; display: inline-flex; align-items: center; gap: 4px;
+    }
+    .btn:hover { border-color: var(--accent); color: var(--accent); text-decoration: none; }
+    .btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); font-weight: 600; }
+    .btn.primary:hover { opacity: 0.92; color: #fff; }
+
+    /* Handbook content */
+    .layout { max-width: 1140px; margin: 0 auto; padding: 18px 16px 72px; display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 22px; }
+    @media (max-width: 880px) { .layout { grid-template-columns: 1fr; padding-top: 12px; } .side-toc { position: static; } }
+    .side-toc {
+      position: sticky; top: 64px; align-self: start; background: var(--card); border: 1px solid var(--line);
+      border-radius: 12px; padding: 13px 14px;
+    }
+    .side-toc h4 { margin: 0 0 8px; font-size: 12.5px; color: var(--mute); }
+    .side-toc a { display: block; padding: 5px 8px; border-radius: 7px; color: var(--ink); font-size: 13px; line-height: 1.45; }
+    .side-toc a:hover { background: var(--pillbg); color: var(--accent); text-decoration: none; }
+
+    .hb-sec { margin-bottom: 30px; scroll-margin-top: 70px; }
+    .hb-sec h2 { font-size: 19px; margin: 0 0 12px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+    .hb-sec h3 { font-size: 15.5px; margin: 16px 0 8px; }
+    .hb-hero { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; margin-bottom: 14px; }
+    .hb-kicker { font-size: 12px; color: var(--accent); font-weight: 600; margin-bottom: 6px; }
+    .hb-hero h1 { margin: 0 0 10px; font-size: 22px; line-height: 1.3; }
+    .hb-lead { margin: 0 0 14px; color: var(--mute); font-size: 14px; }
+    .hb-kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 9px; }
+    .hb-kpi { background: var(--subbg); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+    .hb-kpi-v { font-size: 18px; font-weight: 700; color: var(--accent); }
+    .hb-kpi-l { font-size: 11.5px; color: var(--mute); margin-top: 2px; }
+    .hb-card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 17px; margin: 12px 0; }
+    .hb-grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    @media (max-width: 760px) { .hb-grid2 { grid-template-columns: 1fr; } }
+    .hb-steps { padding-left: 20px; margin: 6px 0 0; }
+    .hb-steps li { margin: 6px 0; }
+    .hb-tbl-wrap { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin: 13px 0; }
+    .hb-cap { font-size: 13.5px; font-weight: 650; margin-bottom: 8px; }
+    .hb-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    table { width: 100%; min-width: 560px; border-collapse: collapse; font-size: 12.8px; }
+    th, td { text-align: left; padding: 7px 10px 7px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { color: var(--mute); font-weight: 600; font-size: 12px; white-space: nowrap; }
+    tr.row-sum td { font-weight: 700; background: var(--subbg); border-top: 2px solid var(--line); }
+    .hb-note { margin-top: 8px; font-size: 12.5px; color: var(--mute); background: var(--subbg); padding: 8px 11px; border-radius: 8px; }
+    .hb-fold { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin: 13px 0; }
+    .hb-fold summary { cursor: pointer; font-weight: 650; color: var(--accent); }
+    .hb-fig { margin: 15px 0; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+    .hb-fig-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 8px; font-size: 13.5px; }
+    .hb-fig-hint { font-size: 11.5px; color: var(--mute); }
+    .hb-fig img { display: block; width: 100%; height: auto; border-radius: 8px; cursor: zoom-in; background: #fff; }
+    .hb-fig figcaption { margin-top: 9px; font-size: 12.8px; color: var(--mute); background: var(--subbg); padding: 9px 11px; border-radius: 8px; }
+    dialog.zoom { max-width: 96vw; max-height: 94vh; padding: 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
+    dialog.zoom::backdrop { background: rgba(0,0,0,0.75); }
+    dialog.zoom img { max-width: 92vw; max-height: 86vh; display: block; background: #fff; border-radius: 8px; }
+  </style>
+</head>
+<body>
+  <main id="gate-view" class="gate-wrap">
+    <section class="gate-card">
+      <h1 class="gate-title">零基础全脉络学习手册</h1>
+      <p class="gate-sub">与主看板共享同一 AES-256-GCM 口令 · 本地解密</p>
+      <form id="unlock-form">
+        <div class="input-row">
+          <input id="key-input" class="gate-input" type="password" autocomplete="current-password" placeholder="Access Key" required />
+          <button id="toggle-eye" type="button" class="eye-btn">显示</button>
+        </div>
+        <div class="gate-opts">
+          <label><input id="remember-box" type="checkbox" checked /> 记住此设备</label>
+          <span class="mono">AES-256-GCM</span>
+        </div>
+        <button id="unlock-btn" class="btn-unlock" type="submit">解锁阅读</button>
+        <div id="gate-err" class="gate-err" role="alert"></div>
+      </form>
+    </section>
+  </main>
+
+  <div id="app-shell" class="hidden">
+    <div class="topbar-outer">
+      <nav class="topbar">
+        <div class="nav-left">
+          <a class="btn primary" href="./index.html">← 返回实时看板</a>
+          <span id="hb-sync" class="mono" style="font-size:12px;color:var(--mute)"></span>
+        </div>
+        <div class="nav-right">
+          <button id="refresh-btn" class="btn" type="button">刷新</button>
+          <button id="theme-btn" class="btn" type="button">主题</button>
+          <button id="lock-btn" class="btn" type="button">锁定</button>
+        </div>
+      </nav>
+    </div>
+
+    <div class="layout">
+      <aside class="side-toc">
+        <h4>章节目录</h4>
+        <div id="toc-mount"></div>
+      </aside>
+      <main id="hb-root"></main>
+    </div>
+  </div>
+
+  <dialog id="zoom-dlg" class="zoom"><img id="zoom-img" alt="" /></dialog>
+
+  <script>
+    const STORAGE_KEY = 'pulse_k_v3';
+    const THEME_KEY = 'pulse_theme_v3';
+    let activePassphrase = null;
+
+    function b64ToBytes(b64) {
+      const bin = atob(b64);
+      const out = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+      return out;
+    }
+
+    async function decryptEnvelope(env, pw) {
+      if (!window.crypto || !window.crypto.subtle) throw new Error('需在 HTTPS 或 localhost 下解密');
+      const baseKey = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']);
+      const aesKey = await crypto.subtle.deriveKey(
+        { name: 'PBKDF2', salt: b64ToBytes(env.salt), iterations: Number(env.iter) || 310000, hash: 'SHA-256' },
+        baseKey, { name: 'AES-GCM', length: 256 }, false, ['decrypt']
+      );
+      const buf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64ToBytes(env.iv) }, aesKey, b64ToBytes(env.ct));
+      return JSON.parse(new TextDecoder().decode(buf));
+    }
+
+    async function unlockWith(pw) {
+      const resp = await fetch(`./handbook.enc?t=${Date.now()}`, { cache: 'no-store' });
+      if (!resp.ok) throw new Error('未找到加密手册文件');
+      const payload = await decryptEnvelope(await resp.json(), pw);
+      activePassphrase = pw;
+      document.title = payload.title || '零基础学习手册';
+      document.getElementById('hb-sync').textContent = `更新于 ${payload.updated_hm || ''}`;
+      const tocMount = document.getElementById('toc-mount');
+      tocMount.innerHTML = (payload.toc || []).map(x => `<a href="#${x.id}">${x.label}</a>`).join('');
+      const root = document.getElementById('hb-root');
+      root.innerHTML = payload.body_html || '';
+      const dlg = document.getElementById('zoom-dlg');
+      const zimg = document.getElementById('zoom-img');
+      root.querySelectorAll('.hb-zoomable').forEach(el => {
+        el.addEventListener('click', () => { zimg.src = el.src; dlg.showModal(); });
+      });
+      document.getElementById('gate-view').classList.add('hidden');
+      document.getElementById('app-shell').classList.remove('hidden');
+    }
+
+    const savedTheme = localStorage.getItem(THEME_KEY);
+    if (savedTheme) document.documentElement.setAttribute('data-theme', savedTheme);
+    document.getElementById('zoom-dlg').addEventListener('click', e => e.currentTarget.close());
+    document.getElementById('theme-btn').addEventListener('click', () => {
+      const cur = document.documentElement.getAttribute('data-theme');
+      const isDark = cur === 'dark' || (!cur && window.matchMedia('(prefers-color-scheme: dark)').matches);
+      const next = isDark ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      localStorage.setItem(THEME_KEY, next);
+    });
+    document.getElementById('lock-btn').addEventListener('click', () => {
+      activePassphrase = null;
+      localStorage.removeItem(STORAGE_KEY);
+      document.getElementById('app-shell').classList.add('hidden');
+      document.getElementById('gate-view').classList.remove('hidden');
+    });
+    document.getElementById('refresh-btn').addEventListener('click', async () => {
+      if (!activePassphrase) return;
+      const b = document.getElementById('refresh-btn');
+      b.textContent = '同步中...';
+      try { await unlockWith(activePassphrase); }
+      catch (e) { alert(e.message || '刷新失败'); }
+      finally { b.textContent = '刷新'; }
+    });
+    document.getElementById('toggle-eye').addEventListener('click', () => {
+      const inp = document.getElementById('key-input');
+      const btn = document.getElementById('toggle-eye');
+      inp.type = inp.type === 'password' ? 'text' : 'password';
+      btn.textContent = inp.type === 'password' ? '显示' : '隐藏';
+    });
+    document.getElementById('unlock-form').addEventListener('submit', async e => {
+      e.preventDefault();
+      const pw = document.getElementById('key-input').value.trim();
+      const btn = document.getElementById('unlock-btn');
+      const err = document.getElementById('gate-err');
+      if (!pw) return;
+      btn.disabled = true; btn.textContent = '解密中...'; err.textContent = '';
+      try {
+        await unlockWith(pw);
+        if (document.getElementById('remember-box').checked) localStorage.setItem(STORAGE_KEY, pw);
+        else localStorage.removeItem(STORAGE_KEY);
+      } catch (ex) {
+        err.textContent = ex.name === 'OperationError' ? '口令错误或密文校验未通过' : (ex.message || '解锁失败');
+      } finally {
+        btn.disabled = false; btn.textContent = '解锁阅读';
+      }
+    });
+
+    (async () => {
+      const cached = localStorage.getItem(STORAGE_KEY);
+      if (!cached) return;
+      try { await unlockWith(cached); }
+      catch { localStorage.removeItem(STORAGE_KEY); }
+    })();
+  </script>
+</body>
+</html>
